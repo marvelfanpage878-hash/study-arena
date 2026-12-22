@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study Arena demo</title>
+<meta name="claude:search" content="A demo study website for school students with notes, chapter tests, mistake review, a daily tracker and weekly rankings. It has a free plan and a sample paid plan, styled like an exam answer sheet.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f8;--card:#fff;--ink:#101828;--mute:#5b677d;--line:#e3e8f2;--blue:#0b5cf5;--on:#fff;--red:#c4293d;--green:#047a52;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 16px 40px}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.15;margin:0 0 10px}h1{font-size:2.3rem;font-weight:800}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 13px}
+button{cursor:pointer}button:focus-visible{outline:3px solid var(--blue)}
+.go,nav .on{background:var(--blue);border-color:var(--blue);color:var(--on)}
+section{background:var(--card);border-top:3px solid var(--blue);padding:16px;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin:6px 0}
+.opt i{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--blue)}.opt.sel i{background:var(--blue)}
+.mute{color:var(--mute);font-size:.92rem}.bad{color:var(--red)}.ok{color:var(--green)}
+input,select{width:100%;margin-bottom:10px}input[type=checkbox]{width:auto;margin:0 8px 0 0}
+h1,h2,h3{letter-spacing:-.01em}section{border-radius:4px 4px 16px 16px;border-top-width:5px}button{font-weight:600;min-height:44px}.go{box-shadow:0 3px 0 var(--ink)}.go:active{transform:translateY(2px);box-shadow:none}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;margin:0;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));justify-content:center;flex-wrap:nowrap}nav button{flex:1;max-width:150px;padding:6px;font-size:.82rem;border:0}main{padding-bottom:100px}
+.hero{background:var(--blue);color:var(--on);padding:22px 18px;border-radius:16px;margin-bottom:14px}.hero h1{margin:0}.hero p{margin:6px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.stats div{background:var(--card);border-radius:12px;padding:10px;text-align:center}.stats b{display:block;font-size:1.5rem}
+.s1{border-top-color:var(--green)}.s2{border-top-color:var(--red)}
+progress{width:100%;height:8px;accent-color:var(--blue)}summary{cursor:pointer;margin:8px 0;font-weight:600}.check{display:flex;align-items:flex-start;margin:10px 0}.check input{margin-top:5px}.code{border:2px dashed var(--blue);padding:10px;border-radius:8px}
+.hero{background:linear-gradient(100deg,#0b4ff5,#0a6cf0 55%,#06bfd4);color:#fff}
+section{border-top:0;border-radius:12px}section h2,section h3{border-left:3px solid var(--blue);padding-left:9px}.go{box-shadow:none;background:linear-gradient(100deg,#0b4ff5,#0877e8);color:#fff}nav .on{background:#eaf1ff;color:var(--blue);border:1px solid #b7ccfb}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}.kpi div{background:var(--card);border-radius:12px;padding:12px}.kpi b{display:block;font-size:1.6rem}
+.cols{display:grid;gap:0 14px}.bar{height:8px;border-radius:8px;background:var(--line);margin:4px 0 14px}.bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#2563eb,#06b6d4)}
+@media(min-width:900px){main{max-width:980px;padding:24px 24px 40px 224px;margin:0}nav{top:0;right:auto;width:200px;flex-direction:column;justify-content:flex-start;border-right:1px solid var(--line);padding:24px 12px}nav button{flex:none;max-width:none;text-align:left;font-size:1rem}.kpi{grid-template-columns:repeat(4,1fr)}.cols{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// chapter: [subject, name, notes, lecture outline, questions: question|right|wrong|wrong|wrong|tip]
+const C=[
+['Maths','Real numbers','Every composite number has one unique prime factorisation. HCF × LCM = product of two numbers. √2, √3, √5 are irrational.','Factor trees, then HCF and LCM, then proving √2 irrational.',['HCF of 12 and 18?|6|3|36|2|Take common primes with the lowest power.','LCM of 4 and 6?|12|24|2|10|Take all primes with the highest power.','Which is irrational?|√2|√4|0.5|22/7|√4 = 2, and 22/7 is a fraction.','Prime factors of 60?|2²×3×5|2×3×10|4×15|2×3×5|Every factor must be prime.','HCF × LCM of 8 and 10?|80|18|40|2|It equals 8 × 10.']],
+['Maths','Polynomials','Degree is the highest power. For ax²+bx+c, sum of zeroes = −b/a and product = c/a.','Degree, zeroes on a graph, then zero–coefficient relations.',['Degree of 3x³+x?|3|1|4|2|Use the highest power.','Zeroes of x²−4?|±2|4 only|±4|0|Solve x² = 4.','Sum of zeroes of x²−5x+6?|5|−5|6|−6|Sum is −b/a.','Product of zeroes of x²−5x+6?|6|5|−6|1|Product is c/a.','Max zeroes of a quadratic?|2|1|3|0|At most equal to the degree.']],
+['Science','Chemical reactions','A balanced equation has equal atoms on both sides. Types: combination, decomposition, displacement, redox.','Balancing equations, then reaction types with examples.',['Rusting is an example of?|Oxidation|Reduction only|Sublimation|Neutralisation|Iron gains oxygen.','CaO + H₂O gives?|Ca(OH)₂|CaCO₃|CaH₂|Ca + O₂|It is a combination reaction.','One reactant splitting is?|Decomposition|Combination|Displacement|Neutralisation|One becomes two or more.','Fe + CuSO₄ is?|Displacement|Decomposition|Combination|No reaction|Iron is more reactive than copper.','Balancing follows conservation of?|Mass|Colour|Volume|Heat|Atoms are not created or destroyed.']],
+['Science','Life processes','Nutrition, respiration, transport and excretion keep organisms alive. Nephrons filter blood in the kidneys.','Digestion, breathing, the heart, then the kidneys.',['Photosynthesis happens in?|Chloroplast|Mitochondria|Nucleus|Ribosome|Chlorophyll is in chloroplasts.','Unit of the kidney?|Nephron|Neuron|Alveolus|Villus|Neurons belong to the nervous system.','Gas exchange in lungs occurs in?|Alveoli|Bronchi|Trachea|Larynx|Tiny air sacs.','Bile is made by the?|Liver|Gall bladder|Pancreas|Stomach|The gall bladder only stores it.','Water moves up plants through?|Xylem|Phloem|Stomata|Root cap|Phloem carries food.']],
+['English','Tenses','Present: habits and facts. Past: finished actions. Perfect: have/has + past participle.','Simple, continuous and perfect forms with practice.',['She ___ to school daily.|goes|go|going|gone|Third person singular adds -es.','I ___ him yesterday.|saw|see|seen|have seen|“Yesterday” needs simple past.','They have ___ lunch.|eaten|ate|eat|eating|Have + past participle.','He is ___ now.|reading|read|reads|to read|Is + -ing for ongoing actions.','The sun ___ in the east.|rises|rose|rising|rise|Facts take simple present.']],
+['English','Active and passive voice','Passive = object + form of “be” + past participle (+ by + doer).','Spotting the object, then converting each tense.',['Passive of “Ram writes a letter”?|A letter is written by Ram|A letter was written by Ram|A letter is writing Ram|Ram is written by a letter|Keep the present tense.','“The cake was eaten” is?|Passive|Active|Imperative|Question|Was + participle.','Passive of “They built it”?|It was built by them|It is built by them|It built them|It has built|Past stays past.','Active of “He is loved by all”?|All love him|All loved him|He loves all|All are loving him|Doer becomes subject.','Passive needs which form?|Past participle|Base verb|-ing form|Infinitive|Written, eaten, built.']]];
+const WEEK=6048e5,KEY='arena1';
+let S={name:'',cls:'10',paid:false,classes:['10'],used:0,tries:[],tasks:{}},view='dash',quiz=null,timer;
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=(n=0)=>new Date(Date.now()-n*864e5).toDateString();
+// plan: name, full access, months
+const P=[['Premium',true,24,499],['Diamond',false,24,299],['Gold',true,12,199],['Silver',false,12,99],['Bronze (full)',true,3,49],['Bronze (half)',false,6,49]];
+if(S.paid&&!(S.until>Date.now())){S.paid=false;S.classes=[S.cls]}
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const btn=(t,a,c='')=>`<button class="${c}" onclick="${a}">${t}</button>`;
+const app=document.getElementById('app');
+function go(v){view=v;quiz=null;clearInterval(timer);draw();scrollTo(0,0)}
+let L={};
+const $=id=>document.getElementById(id);
+const fail=m=>{$('err').textContent=m};
+function newCheck(){L.x=2+Math.floor(Math.random()*8);L.y=2+Math.floor(Math.random()*8)}
+function newCode(){L.code=String(Math.floor(100000+Math.random()*9e5));L.exp=Date.now()+12e4;L.left=3}
+function sendOtp(){const n=$('n').value.trim(),m=$('m').value.trim();if(!n)return fail('Enter your name.');if(!/^[6-9]\d{9}$/.test(m))return fail('Enter a 10-digit mobile number.');if(!$('bot').checked||+$('sum').value!==L.x+L.y)return fail('Complete the robot check: tick the box and solve the sum.');if(!$('pol').checked)return fail('Accept the terms and privacy policy to continue.');Object.assign(L,{n,m,c:$('c').value,step:2});newCode();draw()}
+function verify(){if(Date.now()>L.exp)return fail('This code has expired. Get a new one.');if(L.left<1)return fail('Too many tries. Get a new code.');if($('otp').value.trim()!==L.code){L.left--;return fail('Wrong code. Tries left: '+L.left)}S.name=L.n;S.cls=L.c;S.ok=true;if(!S.paid)S.classes=[S.cls];L={};save();go('dash')}
+function resend(){newCode();draw()}
+function back(){L={};draw()}
+function loginView(){if(!L.x)newCheck();const head='<div class="hero"><h1>Study Arena</h1><p>Read, test, fix mistakes and climb the weekly rank.</p></div>';
+if(L.step===2)return head+`<section><h2>Enter the OTP</h2><p class="code">Demo only, no SMS is sent. Your code is <b>${L.code}</b></p><input id="otp" inputmode="numeric" maxlength="6" placeholder="6-digit code" aria-label="OTP"><p id="err" class="bad" role="alert"></p>${btn('Verify and log in','verify()','go')} ${btn('New code','resend()')} ${btn('Change number','back()')}<p class="mute">Code is valid for 2 minutes.</p></section>`;
+return head+`<section><h2>Log in</h2><input id="n" placeholder="Your name" maxlength="30" aria-label="Your name"><input id="m" inputmode="numeric" maxlength="10" placeholder="Mobile number (any sample number)" aria-label="Mobile number"><select id="c" aria-label="Class"><option value="8">Class 8</option><option value="9">Class 9</option><option value="10" selected>Class 10</option></select>
+<label class="check"><input type="checkbox" id="bot">I am not a robot</label><input id="sum" inputmode="numeric" placeholder="What is ${L.x} + ${L.y}?" aria-label="What is ${L.x} plus ${L.y}?">
+<details><summary>Terms of use (draft)</summary><p class="mute">One account per student. Take tests honestly. Do not copy or resell study material. Accounts that cheat are removed from rank lists.</p></details><details><summary>Privacy policy (draft)</summary><p class="mute">This demo keeps your name, class and progress on this device only. Your mobile number is not saved or sent. Reset the demo under Plans to erase everything.</p></details>
+<label class="check"><input type="checkbox" id="pol">I accept both. If I am under 18, my parent or guardian agrees.</label><p id="err" class="bad" role="alert"></p>${btn('Send OTP','sendOtp()','go')}</section>`}
+const weekLeft=i=>Math.max(0,2-(S.log||[]).filter(x=>x.i===i&&Date.now()-x.at<WEEK).length);
+function start(i){const lim=S.paid&&!S.full;if(!S.paid&&S.used>=2)return go('plan');if(lim){if(!weekLeft(i))return;(S.log??=[]).push({i,at:Date.now()});save()}if(!S.paid){S.used++;save()}
+quiz={i,at:Date.now(),n:0,qs:shuffle(C[i][4]).slice(0,4).map(s=>{const p=s.split('|');return{q:p[0],a:p[1],o:shuffle(p.slice(1,5)),tip:p[5],pick:null}})};
+timer=setInterval(()=>{const t=document.getElementById('t');if(!t)return;const left=240-Math.floor((Date.now()-quiz.at)/1000);if(left<=0)return finish();t.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')},500);draw()}
+function pick(k){const q=quiz.qs[quiz.n];q.pick=q.o[k];draw()}
+function step(d){quiz.n+=d;draw()}
+function finish(){clearInterval(timer);const r={i:quiz.i,at:Date.now(),secs:Math.min(240,Math.round((Date.now()-quiz.at)/1000)),score:quiz.qs.filter(q=>q.pick===q.a).length,qs:quiz.qs};S.tries.push(r);save();quiz=null;view='res'+(S.tries.length-1);draw();scrollTo(0,0)}
+function endWeek(k){S.tries[k].at-=WEEK;save();draw()}
+function addTask(){const v=document.getElementById('task').value.trim();if(!v)return;(S.tasks[day()]??=[]).push({v,d:false});save();draw()}
+function tick(k){const t=S.tasks[day()][k];t.d=!t.d;save();draw()}
+function upgrade(k){const [name,full,months]=P[k],end=new Date();end.setMonth(end.getMonth()+months);const c=[...document.querySelectorAll('.pc:checked')].map(e=>e.value);if(!full&&c.length!==1){fail('50% plans cover 1 class. Tick only one.');return}if(!c.length||c.length>3){document.getElementById('err').textContent='Choose 1, 2 or 3 classes.';return}S.paid=true;S.plan=name;S.full=full;S.until=end.getTime();S.classes=c;S.cls=c[0];save();go('home')}
+function reset(){try{localStorage.removeItem(KEY)}catch(e){}S={name:'',cls:'10',paid:false,classes:['10'],used:0,tries:[],tasks:{}};go('home')}
+function rank(r,k){const left=r.at+WEEK-Date.now();if(left>0)return`<p>Rank for this chapter comes out in <b>${Math.floor(left/864e5)}d ${Math.floor(left/36e5)%24}h</b>.</p>${btn('Demo: end the week now',`endWeek(${k})`)}`;
+const all=[['Aarav (sample)',4,95],['Diya (sample)',3,70],['Kabir (sample)',3,130],['Meera (sample)',2,88],[S.name+' (you)',r.score,r.secs]].sort((a,b)=>b[1]-a[1]||a[2]-b[2]);
+return'<h3>Chapter rank list</h3>'+all.map((p,j)=>`<div class="row"><span>${j+1}. ${esc(p[0])}</span><b>${p[1]}/4 in ${p[2]}s</b></div>`).join('')}
+function dash(){const T=S.tries,sum=f=>T.reduce((a,r)=>a+f(r),0);
+const pct=a=>a.length?Math.round(a.reduce((x,r)=>x+r.score,0)/(a.length*4)*100):0;
+const did=n=>T.some(r=>new Date(r.at).toDateString()===day(n))||(S.tasks[day(n)]||[]).some(x=>x.d);
+let streak=0,n=did(0)?0:1;while(did(n)&&streak<999){streak++;n++}
+const got=[['First step','Finish 1 test',T.length>0],['Full marks','Score 4/4 in a test',T.some(r=>r.score===4)],['Consistent learner','7 day streak',streak>=7]];
+return`<div class="hero"><h1>Student overview</h1><p>${esc(S.name)}, active streak: ${streak} day${streak===1?'':'s'} 🔥</p></div><div class="kpi">${[['Quizzes taken',T.length],['Average score',pct(T)+'%'],['MCQs answered',sum(r=>r.qs.filter(q=>q.pick).length)],['Time spent',Math.round(sum(r=>r.secs)/60)+' min']].map(k=>`<div>${k[0]}<b>${k[1]}</b></div>`).join('')}</div>
+<div class="cols"><section><h3>Subject performance</h3>${['Maths','Science','English'].map(s=>{const a=T.filter(r=>C[r.i][0]===s);return`<div>${s}: <b>${a.length?pct(a)+'%':'no tests yet'}</b></div><div class="bar"><i style="width:${pct(a)}%"></i></div>`}).join('')}</section><section><h3>Achievements</h3>${got.map(g=>`<div class="row"><span><b>${g[0]}</b><br><span class="mute">${g[1]}</span></span><span>${g[2]?'🏅':'🔒'}</span></div>`).join('')}</section></div>
+<section><h3>Recent quizzes</h3>${T.map((r,k)=>`<div class="row"><span><b>${C[r.i][1]}</b><br><span class="mute">${C[r.i][0]}, ${r.score}/4 in ${r.secs}s</span></span>${btn('Review mistakes',`go('res${k}')`)}</div>`).reverse().slice(0,5).join('')||'<p>Your results will appear here.</p>'}${btn('Take a test',"go('home')",'go')}</section>`}
+function draw(){
+if(!S.name||!S.ok){app.innerHTML=loginView();return}
+if(quiz){const q=quiz.qs[quiz.n];app.innerHTML=`<div class="row"><b>${C[quiz.i][1]}</b><b id="t">4:00</b></div><progress max="4" value="${quiz.n+1}" aria-label="Progress"></progress><section><p class="mute">Question ${quiz.n+1} of 4</p><h2>${q.q}</h2>${q.o.map((o,k)=>`<button class="opt ${q.pick===o?'sel':''}" aria-pressed="${q.pick===o}" onclick="pick(${k})"><i></i>${o}</button>`).join('')}</section>${quiz.n?btn('Previous','step(-1)'):''} ${quiz.n<3?btn('Next','step(1)','go'):btn('Submit test','finish()','go')}`;return}
+const nav='<nav>'+[['dash','🏠 Home'],['home','📚 Study'],['track','✅ Tracker'],['ranks','🏆 Rank'],['plan','⭐ Plans']].map(x=>btn(x[1],`go('${x[0]}')`,view===x[0]?'on':'')).join('')+'</nav>';
+let h='';
+if(view==='dash')h=dash();else if(view==='home'){h=`<div class="hero"><h1>Hi ${esc(S.name)}</h1><p>${S.paid?S.plan+' plan, classes '+S.classes.join(', ')+', valid till '+new Date(S.until).toDateString().slice(4):'Free plan, class '+S.cls}</p></div><div class="stats"><div><b>${S.paid?(S.full?'∞':'2'):Math.max(0,2-S.used)}</b>${S.paid&&!S.full?'tests per chapter weekly':'tests left'}</div><div><b>${S.tries.length}</b>tests taken</div><div><b>${S.tries.length?Math.max(...S.tries.map(r=>r.score))+'/4':'0'}</b>best score</div></div>`;
+if(S.paid&&S.classes.length>1)h+=`<select aria-label="Class" onchange="S.cls=this.value;save();draw()">${S.classes.map(c=>`<option value="${c}" ${c===S.cls?'selected':''}>Class ${c}</option>`).join('')}</select>`;
+['Maths','Science','English'].forEach(s=>{h+=`<section class="s${['Maths','Science','English'].indexOf(s)}"><h2>${s}</h2>`+C.map((c,i)=>{if(c[0]!==s)return'';const open=S.paid||i%2===0;return`<div class="row"><b>${c[1]}</b><span>${btn(open?'Notes':'Notes locked',`go('${open?'n'+i:'plan'}')`)} ${S.paid&&!S.full?(weekLeft(i)?btn('Take test ('+weekLeft(i)+' left)',`start(${i})`,'go'):btn('Limit reached this week','')):btn('Take test',`start(${i})`,'go')}</span></div>`}).join('')+'</section>'});
+h+='<p class="mute">Coming soon: CBSE, ICSE and state board content. Demo material is the same sample for every class.</p>'}
+else if(view[0]==='n'){const c=C[+view.slice(1)];h=`<h2>${c[1]}</h2><section><h3>Notes</h3><p>${c[2]}</p></section><section><h3>Lecture outline</h3><p>${c[3]}</p><p class="mute">Video lectures will go here.</p></section>${btn('Back to subjects',"go('home')")}`}
+else if(view.startsWith('res')){const k=+view.slice(3),r=S.tries[k];const wrong=r.qs.filter(q=>q.pick!==q.a),skip=wrong.filter(q=>!q.pick).length;
+h=`<h1>${r.score} out of 4</h1><p>${C[r.i][1]}: ${wrong.length-skip} wrong, ${skip} skipped, ${r.secs}s taken.</p><section><h2>Mistake review</h2>${wrong.length?wrong.map(q=>`<div class="row"><div><b>${q.q}</b><br><span class="bad">Your answer: ${q.pick||'skipped'}</span><br><span class="ok">Correct: ${q.a}</span><br><span class="mute">${q.tip}</span></div></div>`).join('')+'<p>Revise this chapter’s notes, then retry.</p>':'<p class="ok">No mistakes. Well done.</p>'}</section><section>${rank(r,k)}</section>`}
+else if(view==='ranks'){h='<h2>Results and rank</h2>'+(S.tries.length?S.tries.map((r,k)=>`<div class="row"><span>${C[r.i][1]}: ${r.score}/4</span>${btn(Date.now()>r.at+WEEK?'See rank':'Review',`go('res${k}')`)}</div>`).join(''):'<p>No tests yet. Take one from the Study tab.</p>')}
+else if(view==='track'){const t=S.tasks[day()]||[];const active=n=>(S.tasks[day(n)]||[]).some(x=>x.d)||S.tries.some(r=>new Date(r.at).toDateString()===day(n));
+h=`<h2>Today</h2><section>${t.map((x,k)=>`<label class="row"><span><input type="checkbox" ${x.d?'checked':''} onchange="tick(${k})">${esc(x.v)}</span></label>`).join('')||'<p>Add your first study goal for today.</p>'}<p></p><input id="task" placeholder="e.g. Revise polynomials" aria-label="New goal">${btn('Add goal','addTask()','go')}</section><section><h3>Last 7 days</h3>${[6,5,4,3,2,1,0].map(n=>`<div class="row"><span>${day(n).slice(0,10)}</span><b class="${active(n)?'ok':'mute'}">${active(n)?'Studied':'No activity'}</b></div>`).join('')}</section>`}
+else{h=`<h2>Plans</h2><section><h3>Free</h3><p>2 tests in total, and notes and lectures for 1 chapter in each subject.</p></section><section><h3>Paid plans</h3><p>Full plans cover 1 to 3 classes; 50% plans cover 1 class. Tick your class, then choose a plan.</p>${['8','9','10'].map(c=>`<label><input type="checkbox" class="pc" value="${c}" ${S.classes.includes(c)?'checked':''}>Class ${c}</label> &nbsp; `).join('')}<p id="err" class="bad" role="alert"></p>${P.map((p,k)=>`<div class="row"><div><b>${p[0]} ₹${p[3]}</b><br><span class="mute">${p[1]?'Full':'50%'} access for ${p[2]>=12?p[2]/12+(p[2]>12?' years':' year'):p[2]+' months'}</span></div>${btn(S.paid&&S.plan===p[0]?'Current plan':'Try it',`upgrade(${k})`,'go')}</div>`).join('')}<p class="mute">50% plans open all subjects and chapters of 1 class, with 2 tests per chapter in any 7 days. No payment is taken in this demo.</p></section>${btn('Reset demo and log out','reset()')}`}
+app.innerHTML=nav+h}
+draw();
+</script>
+</body>
+</html>
